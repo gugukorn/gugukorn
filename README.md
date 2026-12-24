@@ -43,22 +43,24 @@ Oracle 스키마 설계와 온프레미스 DB 반영, 인증과 권한 관리, �
 </td>
 <td width="45%" align="center">
 <a href="assets/projects/hi-eating-chat.png"><img src="assets/projects/hi-eating-chat.png" width="390" alt="고객과 관리자의 상담 채팅 화면"></a><br>
-<sub>고객과 관리자의 상담 채팅 화면 · <a href="assets/projects/hi-eating.png">상품 목록 보기</a></sub>
+<sub>상담 채팅 화면 · <a href="assets/projects/hi-eating.png">상품 목록</a></sub>
 </td>
 </tr>
 </table>
 
-**[Oracle 스키마](https://github.com/kosa-hieating/hi-eating/pull/9) 설계와 데이터 무결성**
+**Oracle 스키마 설계와 데이터 무결성**
 
-- **[상품 사진](https://github.com/kosa-hieating/hi-eating/pull/29)** · 상품별로 여러 사진을 관리할 수 있도록 별도 테이블을 추가하고 상품 ID를 외래 키로 연결. 같은 상품 안에서 표시 순서나 파일 경로가 중복되지 않도록 각각 상품 ID와 묶어 [두 개의 복합 UNIQUE 제약](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/database/schema.sql#L175-L189) 설정
-- **[상담방](https://github.com/kosa-hieating/hi-eating/pull/135)** · [고객 ID에 UNIQUE 제약](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/database/schema.sql#L97-L110)이 있어 고객당 상담방 한 개만 허용. 동시 요청으로 방을 생성하다가 중복 키 예외가 발생하면 [먼저 생성된 방을 다시 조회해 반환](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/src/main/java/kr/or/hieating/chat/service/ChatService.java#L133-L152)
-- **[HI-Eating Crawler](https://github.com/kosa-hieating/hi-eating-crawler)** · 외부 API에서 카테고리, 상품, 대표 이미지 URL을 수집해 Oracle에 저장. 상품에 옵션이 없으면 [설정값으로 기본 옵션을 생성](https://github.com/kosa-hieating/hi-eating-crawler/blob/main/src/main/java/kr/or/hieating/hi_eating_crawler/service/CrawlerPersistenceService.java#L111)
+- **상품 사진** · 상품별로 여러 사진을 관리할 수 있도록 별도 테이블을 추가하고 상품 ID를 외래 키로 연결. 같은 상품 안에서 표시 순서나 파일 경로가 중복되지 않도록 각각 상품 ID와 묶어 두 개의 복합 UNIQUE 제약 설정
+- **상담방** · 고객 ID에 UNIQUE 제약이 있어 고객당 상담방 한 개만 허용. 동시 요청으로 방을 생성하다가 중복 키 예외가 발생하면 먼저 생성된 방을 다시 조회해 반환
+- **HI-Eating Crawler** · 외부 API에서 카테고리, 상품, 대표 이미지 URL을 수집해 Oracle에 저장. 상품에 옵션이 없으면 설정값으로 기본 옵션을 생성
 
 **상담 이력 조회와 MCP 서버**
 
-- **[상담 채팅](https://github.com/kosa-hieating/hi-eating/pull/193)** · WebSocket으로 고객과 관리자의 상담 기능 구현. 상담방을 열 때 대화 전체를 불러오던 방식에서 기본 50건씩 조회하는 방식으로 변경
-- **이전 대화** · [SQL](https://github.com/kosa-hieating/hi-eating/blob/main/src/main/resources/mappers/chat/ChatMapper.xml#L141)로 최대 51건을 읽어 이전 대화가 남았는지 확인. [서비스](https://github.com/kosa-hieating/hi-eating/blob/main/src/main/java/kr/or/hieating/chat/service/ChatService.java#L195)에서 가장 오래된 메시지의 ID를 다음 조회의 기준으로 반환
-- **[MCP 서버](https://github.com/kosa-hieating/hi-eating/pull/128)** · AI 클라이언트가 기존 서비스를 호출할 수 있도록 상품, 카테고리, 핫딜, 리뷰 조회 기능을 MCP 도구로 제공
+- **상담 채팅** · WebSocket으로 고객과 관리자의 상담 기능 구현. 상담방을 열 때 대화 전체를 불러오던 방식에서 기본 50건씩 조회하는 방식으로 변경
+- **이전 대화** · SQL로 최대 51건을 읽어 이전 대화가 남았는지 확인. 서비스에서 가장 오래된 메시지의 ID를 다음 조회의 기준으로 반환
+- **MCP 서버** · AI 클라이언트가 기존 서비스를 호출할 수 있도록 상품, 카테고리, 핫딜, 리뷰 조회 기능을 MCP 도구로 제공
+
+**핵심 구현 근거** · [스키마 설계](https://github.com/kosa-hieating/hi-eating/pull/9) · [상품 사진 복합 UNIQUE 제약](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/database/schema.sql#L175-L189) · [상담방 동시 생성 처리](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/src/main/java/kr/or/hieating/chat/service/ChatService.java#L133-L152) · [상담 이력 조회 SQL](https://github.com/kosa-hieating/hi-eating/blob/main/src/main/resources/mappers/chat/ChatMapper.xml#L141) · [MCP 서버](https://github.com/kosa-hieating/hi-eating/pull/128)
 
 ### [활로 Hwalro](https://github.com/dbtkdfhr/hwalro) · 보행자 대피 시뮬레이션
 
@@ -71,28 +73,28 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 <td width="45%" align="center">
 <a href="assets/projects/hwalro.jpg"><img src="assets/projects/hwalro.jpg" width="390" alt="3D 대피 시뮬레이션 실행 화면"></a><br>
-<sub>3D 대피 시뮬레이션 실행 화면</sub>
+<sub>대피 시뮬레이션 화면</sub>
 </td>
 </tr>
 </table>
 
 **시뮬레이션 병렬 실행과 취소**
 
-- **실행** · 시뮬레이션마다 Python 프로세스를 실행하고 [Spring의 스레드 풀](https://github.com/dbtkdfhr/hwalro/commit/e787a7c)에서 동시 실행 최대 4건, 대기 최대 20건으로 설정
-- **[취소 요청](https://github.com/dbtkdfhr/hwalro/blob/bd6a2d37a9837571eb2f9772c97e782b7c87eb6a/apps/simulation-service/src/main/java/com/hwalro/simulation/simulation/service/SimulationExecutionService.java#L273-L299)** · DB에 취소 상태를 반영한 뒤 대기 중인 작업은 큐에서 제거. 실행 중인 작업은 Java 스레드에 인터럽트를 보내 [해당 프로세스도 종료](https://github.com/dbtkdfhr/hwalro/blob/bd6a2d37a9837571eb2f9772c97e782b7c87eb6a/apps/simulation-service/src/main/java/com/hwalro/simulation/simulation/engine/SimulationEngineRunner.java#L528-L533)
+- **실행** · 시뮬레이션마다 Python 프로세스를 실행하고 Spring의 스레드 풀에서 동시 실행 최대 4건, 대기 최대 20건으로 설정
+- **취소 요청** · DB에 취소 상태를 반영한 뒤 대기 중인 작업은 큐에서 제거. 실행 중인 작업은 Java 스레드에 인터럽트를 보내 해당 프로세스도 종료
 
-**위험구역을 우회하는 경로 계산과 [탈출 판정](https://github.com/dbtkdfhr/hwalro/commit/dceaa54)**
+**위험구역을 우회하는 경로 계산과 탈출 판정**
 
 - **경로 탐색** · JuPedSim의 기본 경로 탐색에 위험구역의 추가 비용을 반영하기 어려워 도면을 격자로 나누고 위험구역의 이동 비용을 높이는 방식 제안
-- **경유점 계산** · 시범 구현으로 우회 경로를 확인한 뒤 여러 출구에서 동시에 탐색을 시작하는 [다익스트라 알고리즘](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/route_planner.py) 적용. 위치별로 이동 비용이 가장 낮은 출구와 경로를 구해 경유점을 JuPedSim의 이동 목표로 전달
-- **위치 보정** · 보행자가 이동 가능한 영역을 벗어나면 먼저 [좌표를 영역 안으로 보정](https://github.com/dbtkdfhr/hwalro/blob/bd6a2d37a9837571eb2f9772c97e782b7c87eb6a/apps/simulation-service/engine/runner.py#L1201-L1223). 이전 위치에서 보정 지점까지 이동할 수 없을 때만 이전 위치로 복원
-- **[JuPedSim 1.4.2 포크](https://github.com/gugukorn/jupedsim-hwalro/commit/09c6c7feb)** · 보정한 좌표를 엔진에 반영하기 위해 C API와 C++ 구현을 pybind11로 연결하고 Python에서 `Agent.position`을 수정할 수 있도록 확장
-- **배포** · [GitHub Actions](https://github.com/gugukorn/jupedsim-hwalro/blob/main/.github/workflows/hwalro-wheels.yml)로 CPython 3.12용 [Windows x64와 macOS arm64·x64용 wheel 3종](https://github.com/gugukorn/jupedsim-hwalro/releases/tag/hwalro-v1.4.2.2) 빌드 및 배포
+- **경유점 계산** · 시범 구현으로 우회 경로를 확인한 뒤 여러 출구에서 동시에 탐색을 시작하는 다익스트라 알고리즘 적용. 위치별로 이동 비용이 가장 낮은 출구와 경로를 구해 경유점을 JuPedSim의 이동 목표로 전달
+- **위치 보정** · 보행자가 이동 가능한 영역을 벗어나면 먼저 좌표를 영역 안으로 보정. 이전 위치에서 보정 지점까지 이동할 수 없을 때만 이전 위치로 복원
+- **JuPedSim 1.4.2 포크** · 보정한 좌표를 엔진에 반영하기 위해 C API와 C++ 구현을 pybind11로 연결하고 Python에서 `Agent.position`을 수정할 수 있도록 확장
+- **배포** · GitHub Actions로 CPython 3.12용 Windows x64와 macOS arm64·x64용 wheel 3종 빌드 및 배포
 
 **위치 조회와 경로 계산의 반복 작업 개선**
 
 - 보행자 한 명의 위치를 확인할 때마다 전체 목록을 검색하던 방식에서 스텝마다 한 번 순회해 위치 배열을 갱신하는 방식으로 변경
-- 이동 검사와 탈출 판정에 같은 위치 배열을 사용하고, 도면과 출구가 바뀌지 않는 동안 [출구에 도달할 수 있는 격자를 한 번만 계산해 재사용](https://github.com/dbtkdfhr/hwalro/commit/cfe8371)
+- 이동 검사와 탈출 판정에 같은 위치 배열을 사용하고, 도면과 출구가 바뀌지 않는 동안 출구에 도달할 수 있는 격자를 한 번만 계산해 재사용
 
 **여러 최적화를 함께 적용하기 전후의 측정 결과** · 전체 7개 시나리오 중 2개
 
@@ -104,7 +106,7 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 - **실행 시간** · 준비 실행을 제외하고 변경 전후 각각 7회씩 측정한 중앙값
 - **출력 검증** · 준비 실행을 포함한 총 112회분의 결과 파일과 타임라인, 히트맵을 비교해 시나리오별로 변경 전후 출력의 동일성 확인
 
-[측정 방법과 결과 검증](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/PERFORMANCE.md?plain=1#L146) · [회차별 측정값](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/PERFORMANCE.md?plain=1#L382)
+**핵심 구현 근거** · [실행 스레드 풀](https://github.com/dbtkdfhr/hwalro/commit/e787a7c) · [취소 요청 처리](https://github.com/dbtkdfhr/hwalro/blob/bd6a2d37a9837571eb2f9772c97e782b7c87eb6a/apps/simulation-service/src/main/java/com/hwalro/simulation/simulation/service/SimulationExecutionService.java#L273-L299) · [경로 탐색](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/route_planner.py) · [JuPedSim 포크](https://github.com/gugukorn/jupedsim-hwalro/commit/09c6c7feb) · [성능 측정](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/PERFORMANCE.md?plain=1#L146)
 
 ### [HN SmartHome ChatBot 2.0](https://github.com/gugukorn/HNIX-Simple-ChatBot) · HNIX 인턴
 
@@ -117,13 +119,15 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 <td width="45%" align="center">
 <a href="assets/projects/hnix-intent.png"><img src="assets/projects/hnix-intent.png" width="390" alt="서로 다른 세 표현으로 같은 사용자 정보 조회"></a><br>
-<sub>사용자 정보 조회 · <a href="assets/projects/hnix.png">기기 제어 시연 보기</a></sub>
+<sub>사용자 정보 조회 · <a href="assets/projects/hnix.png">기기 제어</a></sub>
 </td>
 </tr>
 </table>
 
 - **기기 제어** · 기능별 한글 설명과 API 경로를 짝지어 DB에 저장하고 사용자 요청과 함께 ETRI AI에 전달. AI가 선택한 경로로 서버에서 해당 API 호출
 - **공개 시연 환경** · 사내 PostgreSQL과 미들웨어를 H2와 모의 응답으로 대체. 로컬 테스트에서 모의 API 응답과 대화 이력 저장 확인
+
+**핵심 구현 근거** · [AI API 연동](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/service/ApiService.java) · [채팅 처리](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/service/ChattingService.java) · [대화 이력 저장](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/mapper/ChattingMapper.java) · [로컬 보안 설정](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/config/LocalSecurityConfig.java) · [로컬 DB 스키마](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/resources/schema-local.sql)
 
 ### [Hyundai-HR](https://github.com/HDF-3/Hyundai-HR/pull/12) · 인사관리 시스템
 
@@ -136,7 +140,7 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 <td width="45%" align="center">
 <a href="assets/projects/hyundai-hr.png"><img src="assets/projects/hyundai-hr.png" width="390" alt="Swing 화면 · 근태 예외 조회"></a><br>
-<sub>Swing 화면 · 근태 예외 조회</sub>
+<sub>근태 예외 조회 화면</sub>
 </td>
 </tr>
 </table>
@@ -144,7 +148,9 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 - **근태 판정** · 전월 미마감 건의 출퇴근 기록 누락 여부를 확인하고 실제 출퇴근 시각을 직원별 유연근무 시간과 비교해 지각과 조퇴 판정
 - **중복 등록 방지** · `MERGE`에서 사번과 근무일을 기준으로 기존 기록을 확인하고 일치하는 건이 없을 때만 근태 이상 내역 추가
 - **검증** · 출퇴근 기록이 누락된 테스트 데이터로 월마감 배치의 비정상 근태 판정 확인
-- **[월마감 여부를 조회하는 Java 코드](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/attendance/dao/AttendanceDAO.java#L433-L457)** · 조회할 연월을 Oracle 프로시저에 전달하고 마감 여부를 반환받는 방식
+- **월마감 여부 조회** · 조회할 연월을 Oracle 프로시저에 전달하고 마감 여부를 반환받는 방식
+
+**핵심 구현 근거** · [근태 월마감 PR](https://github.com/HDF-3/Hyundai-HR/pull/12) · [월마감 여부 조회](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/attendance/dao/AttendanceDAO.java#L433-L457) · [근태 서비스](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/attendance/service/AttendanceService.java) · [휴가 승인 반영](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/leave/dao/LeaveApprovalDAO.java) · [연차 계산](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/leave/service/LeaveService.java)
 
 ## 기타 프로젝트
 
@@ -159,12 +165,12 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 <td width="28%" align="center">
 <a href="assets/projects/mail.png"><img src="assets/projects/mail.png" width="165" alt="인증 화면 · 로컬 미리보기"></a><br>
-<sub>인증 화면 · 로컬 미리보기</sub>
+<sub>인증 화면</sub>
 </td>
 </tr>
 </table>
 
-[인증 화면](https://github.com/jhj2075/kosa-study-mail-project/pull/13) · [메시지 수신](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailQueueConsumer.java) · [메일 발송과 재시도](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailDeliveryService.java)
+**핵심 구현 근거** · [인증 화면](https://github.com/jhj2075/kosa-study-mail-project/pull/13) · [메시지 수신](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailQueueConsumer.java) · [메일 발송과 재시도](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailDeliveryService.java) · [예약 메시지 발행](https://github.com/jhj2075/kosa-study-mail-project/blob/caab935ea9d6ea73c43198f2df4345c8a5cb9b1f/services/scheduler-service/src/main/java/futurenet/fullstack/scheduler/service/MailReservationPublisher.java) · [예약 조회 SQL](https://github.com/jhj2075/kosa-study-mail-project/blob/caab935ea9d6ea73c43198f2df4345c8a5cb9b1f/services/scheduler-service/src/main/resources/mapper/SchedulerMailMapper.xml)
 
 ### [웹 방문 기록 시각화](https://github.com/gugukorn/WebVisitHistoryVisualization)
 
@@ -177,10 +183,12 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 <td width="28%" align="center">
 <a href="assets/projects/history.png"><img src="assets/projects/history.png" width="165" alt="확장 프로그램의 탐색 트리"></a><br>
-<sub>확장 프로그램의 탐색 트리</sub>
+<sub>탐색 트리 화면</sub>
 </td>
 </tr>
 </table>
+
+**핵심 구현 근거** · [탭 이벤트 추적](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/background.js) · [탐색 트리 구성](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/history-ui.js) · [팝업 동작](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/popup.js) · [확장 권한 설정](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/manifest.json)
 
 ## 기술 스택
 

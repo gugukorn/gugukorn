@@ -48,6 +48,9 @@ Oracle 스키마 설계와 온프레미스 DB 반영, 인증과 권한 관리, �
 </tr>
 </table>
 
+<details>
+<summary>기술 상세 · 스키마·상담 채팅·MCP 서버</summary>
+
 **Oracle 스키마 설계와 데이터 무결성**
 
 - **상품 사진** · 상품별로 여러 사진을 관리할 수 있도록 별도 테이블을 추가하고 상품 ID를 외래 키로 연결. 같은 상품 안에서 표시 순서나 파일 경로가 중복되지 않도록 각각 상품 ID와 묶어 두 개의 복합 UNIQUE 제약 설정
@@ -61,6 +64,8 @@ Oracle 스키마 설계와 온프레미스 DB 반영, 인증과 권한 관리, �
 - **MCP 서버** · AI 클라이언트가 기존 서비스를 호출할 수 있도록 상품, 카테고리, 핫딜, 리뷰 조회 기능을 MCP 도구로 제공
 
 **핵심 구현 근거** · [스키마 설계](https://github.com/kosa-hieating/hi-eating/pull/9) · [상품 사진 복합 UNIQUE 제약](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/database/schema.sql#L175-L189) · [상담방 동시 생성 처리](https://github.com/kosa-hieating/hi-eating/blob/1d07d4f7544f77f20121ae0a4705f7d192ea7ea0/src/main/java/kr/or/hieating/chat/service/ChatService.java#L133-L152) · [상담 이력 조회 SQL](https://github.com/kosa-hieating/hi-eating/blob/main/src/main/resources/mappers/chat/ChatMapper.xml#L141) · [MCP 서버](https://github.com/kosa-hieating/hi-eating/pull/128)
+
+</details>
 
 ### [활로 Hwalro](https://github.com/dbtkdfhr/hwalro) · 보행자 대피 시뮬레이션
 
@@ -77,6 +82,9 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </td>
 </tr>
 </table>
+
+<details>
+<summary>기술 상세 · 병렬 실행·경로 탐색·성능 측정</summary>
 
 **시뮬레이션 병렬 실행과 취소**
 
@@ -108,6 +116,8 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 
 **핵심 구현 근거** · [실행 스레드 풀](https://github.com/dbtkdfhr/hwalro/commit/e787a7c) · [취소 요청 처리](https://github.com/dbtkdfhr/hwalro/blob/bd6a2d37a9837571eb2f9772c97e782b7c87eb6a/apps/simulation-service/src/main/java/com/hwalro/simulation/simulation/service/SimulationExecutionService.java#L273-L299) · [경로 탐색](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/route_planner.py) · [JuPedSim 포크](https://github.com/gugukorn/jupedsim-hwalro/commit/09c6c7feb) · [성능 측정](https://github.com/dbtkdfhr/hwalro/blob/dev/apps/simulation-service/engine/PERFORMANCE.md?plain=1#L146)
 
+</details>
+
 ### [HN SmartHome ChatBot 2.0](https://github.com/gugukorn/HNIX-Simple-ChatBot) · HNIX 인턴
 
 <table>
@@ -124,10 +134,15 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </tr>
 </table>
 
+<details>
+<summary>기술 상세 · 기기 제어·공개 시연 환경</summary>
+
 - **기기 제어** · 기능별 한글 설명과 API 경로를 짝지어 DB에 저장하고 사용자 요청과 함께 ETRI AI에 전달. AI가 선택한 경로로 서버에서 해당 API 호출
 - **공개 시연 환경** · 사내 PostgreSQL과 미들웨어를 H2와 모의 응답으로 대체. 로컬 테스트에서 모의 API 응답과 대화 이력 저장 확인
 
 **핵심 구현 근거** · [AI API 연동](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/service/ApiService.java) · [채팅 처리](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/service/ChattingService.java) · [대화 이력 저장](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/mapper/ChattingMapper.java) · [로컬 보안 설정](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/java/com/example/demo/config/LocalSecurityConfig.java) · [로컬 DB 스키마](https://github.com/gugukorn/HNIX-Simple-ChatBot/blob/5581b41f1186eb4f3fdb51ba1e7ecf0902d7a048/src/main/resources/schema-local.sql)
+
+</details>
 
 ### [Hyundai-HR](https://github.com/HDF-3/Hyundai-HR/pull/12) · 인사관리 시스템
 
@@ -145,12 +160,17 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </tr>
 </table>
 
+<details>
+<summary>기술 상세 · 근태 판정·월마감 여부 조회</summary>
+
 - **근태 판정** · 전월 미마감 건의 출퇴근 기록 누락 여부를 확인하고 실제 출퇴근 시각을 직원별 유연근무 시간과 비교해 지각과 조퇴 판정
 - **중복 등록 방지** · `MERGE`에서 사번과 근무일을 기준으로 기존 기록을 확인하고 일치하는 건이 없을 때만 근태 이상 내역 추가
 - **검증** · 출퇴근 기록이 누락된 테스트 데이터로 월마감 배치의 비정상 근태 판정 확인
 - **월마감 여부 조회** · 조회할 연월을 Oracle 프로시저에 전달하고 마감 여부를 반환받는 방식
 
 **핵심 구현 근거** · [근태 월마감 PR](https://github.com/HDF-3/Hyundai-HR/pull/12) · [월마감 여부 조회](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/attendance/dao/AttendanceDAO.java#L433-L457) · [근태 서비스](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/attendance/service/AttendanceService.java) · [휴가 승인 반영](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/leave/dao/LeaveApprovalDAO.java) · [연차 계산](https://github.com/HDF-3/Hyundai-HR/blob/e48c5ec3917bbf4cd28a2640a83658b98b073842/src/leave/service/LeaveService.java)
+
+</details>
 
 ## 기타 프로젝트
 
@@ -170,7 +190,12 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </tr>
 </table>
 
+<details>
+<summary>핵심 구현 근거 보기</summary>
+
 **핵심 구현 근거** · [인증 화면](https://github.com/jhj2075/kosa-study-mail-project/pull/13) · [메시지 수신](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailQueueConsumer.java) · [메일 발송과 재시도](https://github.com/jhj2075/kosa-study-mail-project/blob/2c9420a45f5b319aec20dccedc642c786f4c0658/services/mail-worker-service/src/main/java/futurenet/fullstack/mailworker/service/MailDeliveryService.java) · [예약 메시지 발행](https://github.com/jhj2075/kosa-study-mail-project/blob/caab935ea9d6ea73c43198f2df4345c8a5cb9b1f/services/scheduler-service/src/main/java/futurenet/fullstack/scheduler/service/MailReservationPublisher.java) · [예약 조회 SQL](https://github.com/jhj2075/kosa-study-mail-project/blob/caab935ea9d6ea73c43198f2df4345c8a5cb9b1f/services/scheduler-service/src/main/resources/mapper/SchedulerMailMapper.xml)
+
+</details>
 
 ### [웹 방문 기록 시각화](https://github.com/gugukorn/WebVisitHistoryVisualization)
 
@@ -188,7 +213,12 @@ Java 서비스와 Python 엔진 연동, 병렬 실행과 취소, 위험구역을
 </tr>
 </table>
 
+<details>
+<summary>핵심 구현 근거 보기</summary>
+
 **핵심 구현 근거** · [탭 이벤트 추적](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/background.js) · [탐색 트리 구성](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/history-ui.js) · [팝업 동작](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/popup.js) · [확장 권한 설정](https://github.com/gugukorn/WebVisitHistoryVisualization/blob/aaa2ab7301ba4f8146bbabb634a8ed31e3750352/manifest.json)
+
+</details>
 
 ## 기술 스택
 
